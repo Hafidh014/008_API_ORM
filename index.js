@@ -6,3 +6,7 @@ App.use(express.urlencoded(
     { extended: false
 
 }));
+
+App.listen(PORT, () => {
+    console.log(`server started on port 3000`);
+})
