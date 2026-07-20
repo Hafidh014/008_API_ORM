@@ -1,20 +1,20 @@
 const express = require('express');
-const App = express();
+const app = express();
 const PORT = 3000;
 const db = require('./models');
-App.use(express.json());
-App.use(express.urlencoded(
+app.use(express.json());
+app.use(express.urlencoded(
     { extended: false
 
 }));
 
-App.listen(PORT, () => {
+app.listen(PORT, () => {
     console.log(`server started on port 3000`);
 })
 
 db.sequelize.sync()
     .then((result) => {
-        App.listen(3000, () => {
+        app.listen(3000, () => {
             console.log('server started');
         })
     })
@@ -51,6 +51,21 @@ db.sequelize.sync()
             }
             await komik.update(data);
             res.send({message: 'Komik berhasil diupdate', komik});
+        } catch (err) {
+            res.send(err);
+        }
+    });
+
+    app.delete('/komik/:id', async (req, res) => {
+        const id = req.params.id;
+        try {
+            const komik = await db.Komik.findByPk(id);
+            if (!komik) {
+                return res.status(404).send({ message: 'Komik tidak ditemukan' });
+            }
+
+            await komik.destroy();
+            res.send({ message: 'Komik berhasil dihapus' });
         } catch (err) {
             res.send(err);
         }
